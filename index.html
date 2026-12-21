@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Site Attendance / সাইট হাজিরা</title>
+<meta name="claude:search" content="কাজের সাইটের বাংলা ও ইংরেজি হাজিরা অ্যাপ। ক্রমিক নম্বরসহ শ্রমিকের তালিকা, ১২ ঘণ্টার AM/PM সময়ে ঢোকা ও বের হওয়া, অটো ওভারটাইম, ছুটির তারিখ থেকে তারিখ, ১২% PF, অগ্রিম এবং মাস শেষে প্রত্যেকের নিট পেমেন্ট ও মোট সারাংশ। Site worker attendance, OT, PF and payroll tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#14262b;--mute:#5b6f74;--line:#d3dedc;--teal:#0f766e;--tealbg:#d9efec;--amber:#b45309;--amberbg:#fdebd0;--red:#b42318;--redbg:#fbe0dd;--blue:#1d4ed8;--bluebg:#dde7fb;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1819;--card:#16262a;--ink:#e6f0ee;--mute:#93aaae;--line:#274146;--teal:#4fd1c5;--tealbg:#143a3a;--amber:#f6ad55;--amberbg:#3d2a12;--red:#fc8181;--redbg:#401c1c;--blue:#90b4ff;--bluebg:#1b2a4d;--on:#06201d}}
+:root[data-theme="dark"]{--bg:#0e1819;--card:#16262a;--ink:#e6f0ee;--mute:#93aaae;--line:#274146;--teal:#4fd1c5;--tealbg:#143a3a;--amber:#f6ad55;--amberbg:#3d2a12;--red:#fc8181;--redbg:#401c1c;--blue:#90b4ff;--bluebg:#1b2a4d;--on:#06201d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:12px 12px 60px}
+h1{font-size:19px;margin:2px 0 8px}h2{font-size:15px;margin:0 0 8px}
+small,.mute{color:var(--mute);font-size:12px}
+button,input,select{font:inherit;color:var(--ink)}
+input,select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 1px;font-weight:600;font-size:12px;line-height:1.25;cursor:pointer}
+.tab small{display:block;font-size:10px}
+.tab[aria-selected="true"]{background:var(--teal);color:var(--on);border-color:var(--teal)}
+.tab[aria-selected="true"] small{color:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.btn{border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;background:var(--teal);color:var(--on)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.warn{background:var(--red);color:#fff}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.full{grid-column:1/-1}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.sum div{border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;line-height:1.25}
+.sum b{display:block;font-size:18px}
+.c-p{background:var(--tealbg);color:var(--teal)}.c-h,.c-l{background:var(--bluebg);color:var(--blue)}.c-a{background:var(--redbg);color:var(--red)}.c-o{background:var(--amberbg);color:var(--amber)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 0;font-size:12px;font-weight:600;cursor:pointer;line-height:1.25}
+.seg button[aria-pressed="true"].p{background:var(--teal);color:var(--on);border-color:var(--teal)}
+.seg button[aria-pressed="true"].a{background:var(--red);color:#fff;border-color:var(--red)}
+.seg button[aria-pressed="true"].l,.seg button[aria-pressed="true"].h{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.wh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item{padding:8px 0;border-top:1px solid var(--line)}
+.action-selected{outline:3px solid var(--teal)!important;background:var(--tealbg)!important;border-color:var(--teal)!important;box-shadow:0 0 0 2px var(--tealbg)}
+.searchbox{margin:8px 0 10px}
+.ot{color:var(--amber);font-weight:700}
+.tp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}.tp select{padding:8px 2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:860px}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th{font-size:11px;color:var(--mute);font-weight:600;line-height:1.2}
+tfoot td{font-weight:700}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}dt{font-size:13px}dd{margin:0;font-weight:700}
+.net{background:var(--tealbg);color:var(--teal);border-radius:10px;padding:8px 10px!important;border:0!important;margin-top:6px}
+.hide{display:none}
+@media print{.tabs,.noprint,#v-att,#v-wk,#v-la,#v-set{display:none!important}#v-rep{display:block!important}body{background:#fff;color:#000}.card{border:0}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="att">Attendance<small>হাজিরা</small></button>
+  <button class="tab" role="tab" data-t="wk">Workers<small>কর্মী</small></button>
+  <button class="tab" role="tab" data-t="la">Leave/Adv<small>ছুটি/অগ্রিম</small></button>
+  <button class="tab" role="tab" data-t="rep">Report<small>রিপোর্ট</small></button>
+  <button class="tab" role="tab" data-t="set">Settings<small>সেটিং</small></button>
+</nav>
+
+<section id="v-att">
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn ghost" id="dprev" aria-label="Previous day">‹</button>
+      <input type="date" id="date" aria-label="Date" style="flex:3">
+      <button class="btn ghost" id="dnext" aria-label="Next day">›</button>
+    </div>
+    <div style="margin-bottom:8px"><label for="allot">OT hours for all (blank = 0) / সবার OT ঘণ্টা (ফাঁকা = ০)</label><input type="number" id="allot" min="0" step="0.5" inputmode="decimal"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="allnl" style="width:auto"> No lunch for all / সবার লাঞ্চ নেই (বিরতি কাটা হবে না)</label>
+    <button class="btn" id="allp" style="width:100%">Mark all present / সবাইকে উপস্থিত করুন (default duty time / নির্ধারিত ডিউটি সময়)<br><small style="color:var(--on)">সবাইকে উপস্থিত করুন</small><small id="allmsg" class="mute" style="display:block;margin-top:4px;color:var(--on)"></small></button>
+  </div>
+  <div class="sum" id="dsum"></div>
+  <div id="dlist"></div>
+</section>
+
+<section id="v-wk" class="hide">
+  <div class="card">
+    <h2 id="wtitle"></h2>
+    <div class="g2">
+      <div class="full"><label for="wn">Name / নাম</label><input id="wn" autocomplete="off"></div>
+      <div class="full"><label for="wmobile">Mobile number / মোবাইল নম্বর</label><input id="wmobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="মোবাইল নম্বর লিখুন"></div>
+      <div class="full"><label for="waddress">Full address / সম্পূর্ণ ঠিকানা</label><textarea id="waddress" rows="3" autocomplete="street-address" placeholder="বাড়ি/গ্রাম, পোস্ট অফিস, থানা, জেলা, রাজ্য, PIN কোড লিখুন"></textarea></div>
+      <div><label for="wt">Designation / পদবি</label><input id="wt" autocomplete="off"></div>
+      <div><label for="widtype">Identity document / পরিচয়পত্র</label><select id="widtype"><option value="">নির্বাচন করুন / None</option><option value="Aadhaar Card">Aadhaar Card / আধার কার্ড</option><option value="Voter ID">Voter ID / ভোটার কার্ড</option><option value="Passport">Passport / পাসপোর্ট</option><option value="Driving Licence">Driving Licence / ড্রাইভিং লাইসেন্স</option><option value="PAN Card">PAN Card / প্যান কার্ড</option><option value="Other">Other / অন্যান্য</option></select></div>
+      <div><label for="widno">Document number / পরিচয়পত্রের নম্বর</label><input id="widno" autocomplete="off" autocapitalize="characters"></div>
+      <div><label for="ww">Daily wage / দৈনিক মজুরি ₹</label><input id="ww" type="number" min="0" inputmode="decimal"></div>
+      <div class="full"><label for="wo">OT rate per hour (blank = auto) / OT রেট ₹/ঘণ্টা (ফাঁকা = অটো)</label><input id="wo" type="number" min="0" inputmode="decimal"></div>
+    </div>
+    <div class="row"><button class="btn" id="wsave">Save / সংরক্ষণ</button><button class="btn ghost" id="wclear">Clear / পরিষ্কার</button></div>
+  </div>
+  <div class="card"><h2 id="wcount"></h2><div class="searchbox"><label for="wsearch">Search worker name or mobile / নাম বা মোবাইল নম্বর দিয়ে খুঁজুন</label><input id="wsearch" type="search" placeholder="নাম অথবা মোবাইল নম্বর লিখুন…" autocomplete="off"></div><div id="wlist"></div></div>
+</section>
+
+<section id="v-la" class="hide">
+  <div class="card">
+    <h2>Present (date range) / উপস্থিত (তারিখ থেকে তারিখ)</h2>
+    <div class="g2">
+      <div class="full"><label for="pw">Worker / কর্মী</label><select id="pw"></select></div>
+      <div><label for="pf1">From / শুরুর তারিখ</label><input type="date" id="pf1"></div>
+      <div><label for="pt1">To / শেষ তারিখ</label><input type="date" id="pt1"></div>
+      <div class="full"><label for="pot">OT hours per day (blank = 0) / প্রতিদিন OT ঘণ্টা (ফাঁকা = ০)</label><input type="number" id="pot" min="0" step="0.5" inputmode="decimal"></div>
+    </div>
+    <button class="btn" id="padd" style="width:100%">Mark present / উপস্থিত করুন</button>
+    <p class="mute" id="pmsg" style="margin:6px 0 0">Default entry/exit from Settings is used. Days in the leave list are skipped.<br>সেটিংয়ের স্বাভাবিক এন্ট্রি-এক্সিট সময় বসবে। ছুটির তালিকার দিন বাদ যাবে।</p>
+  </div>
+  <div class="card">
+    <h2>Leave / ছুটি</h2>
+    <div class="g2">
+      <div class="full"><label for="lw">Worker / কর্মী</label><select id="lw"></select></div>
+      <div><label for="lf">From / শুরুর তারিখ</label><input type="date" id="lf"></div>
+      <div><label for="lt">To / শেষ তারিখ</label><input type="date" id="lt"></div>
+    </div>
+    <button class="btn" id="ladd" style="width:100%">Add leave / ছুটি যোগ করুন</button>
+    <div id="llist" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>Advance / অগ্রিম</h2>
+    <div class="g2">
+      <div class="full"><label for="aw">Worker / কর্মী</label><select id="aw"></select></div>
+      <div><label for="ad">Date / তারিখ</label><input type="date" id="ad"></div>
+      <div><label for="aa">Amount / টাকা ₹</label><input type="number" id="aa" min="0" inputmode="decimal"></div>
+    </div>
+    <button class="btn" id="aadd" style="width:100%">Add advance / অগ্রিম যোগ করুন</button>
+    <div id="alist" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="v-rep" class="hide">
+  <div class="card noprint">
+    <div class="row">
+      <button class="btn ghost" id="mprev" aria-label="Previous month">‹</button>
+      <h2 id="mname" style="text-align:center;margin:0;flex:3"></h2>
+      <button class="btn ghost" id="mnext" aria-label="Next month">›</button>
+    </div>
+  </div>
+  <div class="card noprint">
+    <h2>Selected month PDF / নির্বাচিত মাসের PDF</h2>
+    <p class="mute" style="margin:4px 0 8px">উপরে যে মাসটি দেখানো হচ্ছে, শুধু সেই মাসের সব কর্মীর হিসাব PDF হবে। অন্য মাস এতে যোগ হবে না।</p>
+    <div class="row"><button class="btn" id="monthpdf" style="flex:2">Share this month PDF / এই মাসের PDF শেয়ার করুন</button><button class="btn warn" id="monthdelete">Delete this month data / এই মাসের তথ্য মুছুন</button></div>
+    <small id="monthmsg" style="display:block;margin-top:6px"></small>
+  </div>
+  <div class="card">
+    <h2 id="rtitle"></h2>
+    <div class="scroll"><table id="rtab"></table></div>
+    <p class="mute" id="rnote" style="margin:8px 0 0"></p>
+  </div>
+  <div class="card"><h2>Month total summary / মাসের মোট সারাংশ</h2><dl id="rsum"></dl></div>
+  <div class="card noprint"><h2>Share / শেয়ার</h2>
+    <label for="shw">Worker / কর্মী</label><select id="shw"></select>
+    <div class="row" style="margin:8px 0"><button class="btn" id="shgo">Share<br><small style="color:var(--on)">শেয়ার করুন</small></button><button class="btn ghost" id="shcopy">Copy<br><small>কপি</small></button></div>
+    
+    <h2 style='margin-top:12px'>Share PDF / PDF শেয়ার</h2><div class='g2' style='margin:4px 0 10px'><div><label for='pdfsize'>PDF Page Size / পৃষ্ঠার সাইজ</label><select id='pdfsize' style='width:100%'><option value='a4' selected>A4 (Default)</option><option value='a0'>A0</option><option value='a1'>A1</option><option value='a2'>A2</option><option value='a3'>A3</option><option value='a5'>A5</option><option value='a6'>A6</option><option value='letter'>US Letter</option><option value='legal'>US Legal</option><option value='tabloid'>Tabloid</option><option value='executive'>Executive</option><option value='statement'>Statement</option><option value='b4'>B4</option><option value='b5'>B5</option></select></div><div><label for='pdforient'>PDF Orientation / পৃষ্ঠার দিক</label><select id='pdforient' style='width:100%'><option value='portrait' selected>Portrait (লম্বালম্বি)</option><option value='landscape'>Landscape (আড়াআড়ি)</option></select></div></div><div id='pdflist'></div>
+    <small id='pdfmsg' style='display:block;margin-bottom:8px'>Save the PDF and attach it in WhatsApp as a document, or tap Copy and paste the full day-by-day text. / PDF সেভ করে WhatsApp-এ ডকুমেন্ট হিসেবে পাঠান। অথবা «কপি» চেপে পুরো দিনভিত্তিক লেখা WhatsApp-এ পেস্ট করুন।</small>
+    <div id='pdfact' class='hide' style='margin-bottom:8px'><div class='row'><button class='btn' id='pdfsave'>Save file<br><small style='color:var(--on)'>ফাইল সেভ</small></button><button class='btn' id='pdfwa' style='background:#25d366;color:#06201d'>Send on WhatsApp<br><small style='color:#06201d'>WhatsApp-এ পাঠান</small></button><button class='btn ghost' id='pdfview'>Preview pages<br><small>পেজ দেখুন</small></button></div><div id='pdfwlink' class='hide' style='margin-top:6px'><a id='pdfwa2' class='btn ghost' target='_blank' rel='noopener' style='display:block;text-align:center;text-decoration:none' href='https://wa.me/'>Send text only / WhatsApp-এ শুধু লেখা পাঠান</a></div></div>
+    <div id="shwrap" class="hide"><small id="shmsg">If share does not open, copy the text below / শেয়ার না খুললে নিচের লেখা কপি করুন</small><textarea id="shbox" rows="9" readonly style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea></div></div>
+  <div class="card noprint"><small>উপরে নির্বাচিত মাসের PDF তৈরি হবে। All workers চাপলে শুধু ওই মাসের সব কর্মীর হিসাব এক PDF-এ থাকবে। / Tap PDF beside a worker for their full statement, or choose All workers.</small></div>
+</section>
+
+<section id="v-set" class="hide">
+  <div class="card">
+    <h2>Add or remove holidays / ছুটির দিন যোগ/বাদ</h2>
+    <div class="g2">
+      <div><label for="hdt">Date / তারিখ</label><input type="date" id="hdt"></div>
+      <div><label for="hnm">Name (optional) / নাম (ঐচ্ছিক)</label><input id="hnm" placeholder="Gandhi Jayanti"></div>
+    </div>
+    <button class="btn" id="hadd" style="width:100%">Add holiday / ছুটির দিন যোগ করুন</button>
+    <p class="mute" style="margin:6px 0">Work on a holiday is all OT. A date not added here is a normal working day.<br>ছুটির দিনে কেউ কাজ করলে পুরো সময় OT। যে তারিখ এখানে নেই সেটা স্বাভাবিক কাজের দিন।</p>
+    <div id="hlist"></div>
+  </div>
+  <div class="card">
+    <h2>Site &amp; duty time / সাইট ও সময়</h2>
+    <div class="g2">
+      <div class="full"><label for="sn">Site name / সাইটের নাম</label><input id="sn"></div>
+      <div><label for="ss">Duty hours / দৈনিক ডিউটি ঘণ্টা</label><input id="ss" type="number" min="1" max="24" step="0.5"></div>
+      <div><label for="sb">Break minutes / বিরতি (মিনিট)</label><input id="sb" type="number" min="0" step="5"></div>
+      <div id="sti"></div><div id="sto"></div>
+      <div><label for="sp">PF % on wage only / PF % (শুধু মজুরির ওপর)</label><input id="sp" type="number" min="0" max="100" step="0.5"></div>
+      <div><label for="sm">Auto OT multiplier / অটো OT গুণক</label><input id="sm" type="number" min="0" step="0.25"></div>
+      <div class="full"><label for="shd">Weekly holiday (work that day is all OT) / সাপ্তাহিক ছুটির দিন (ওই দিনের কাজ পুরো OT)</label>
+        <select id="shd"><option value="0">Sunday / রবিবার</option><option value="1">Monday / সোমবার</option><option value="2">Tuesday / মঙ্গলবার</option><option value="3">Wednesday / বুধবার</option><option value="4">Thursday / বৃহস্পতিবার</option><option value="5">Friday / শুক্রবার</option><option value="6">Saturday / শনিবার</option><option value="7">None / নেই</option></select></div>
+      <div class="full"><label for="sl">Pay for leave days / ছুটির দিনের মজুরি</label>
+        <select id="sl"><option value="0">Unpaid / বেতন নেই</option><option value="1">Paid / বেতনসহ</option></select></div>
+    </div>
+    <p class="mute" style="margin:0">Data is stored only in this phone&#39;s browser.<br>তথ্য শুধু এই ফোনের ব্রাউজারে জমা থাকে।</p>
+  </div>
+  <div class="card">
+    <h2>Share this app / অ্যাপ শেয়ার</h2>
+    <p class="mute" style="margin:4px 0 8px">APK ফাইলটি Google Drive বা অন্য কোথাও আপলোড করে তার ডাউনলোড লিংক নিচে বসান। বাটন চাপলে WhatsApp, Bluetooth ইত্যাদির শেয়ার মেনু খুলবে।<br>Paste the APK download link below, then tap Share.</p>
+    <label for="apkl">APK download link / APK ডাউনলোড লিংক</label>
+    <input id="apkl" type="url" placeholder="https://drive.google.com/...">
+    <div class="row" style="margin-top:8px"><button class="btn" id="apkshare" type="button">Share APK<br><small style="color:var(--on)">APK শেয়ার করুন</small></button><button class="btn ghost" id="apkcopy" type="button">Copy link<br><small>লিংক কপি</small></button></div>
+    <a id="apkwa" class="btn ghost hide" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://wa.me/">WhatsApp-এ পাঠান</a>
+    <small id="apkmsg" style="display:block;margin-top:6px"></small>
+  </div>
+</section>
+</main>
+<div id="pgov" class="hide" style="position:fixed;left:0;top:0;right:0;bottom:0;background:#222;z-index:9999;overflow:auto;padding:8px"><button class="btn" id="pgclose" type="button" style="position:sticky;top:0;width:100%;margin-bottom:8px">বন্ধ করুন / Close</button><div id="pgimgs"></div></div>
+<div id='pdfhost' style='position:fixed;left:-10000px;top:0;width:1100px;z-index:-1;pointer-events:none;background:#fff'></div>
+<script>
+(function(){function ld(list,ok,cb){var i=0;(function n(){if(ok()||i>=list.length){cb();return}var e=document.createElement("script");e.src=list[i++];e.onload=function(){ok()?cb():n()};e.onerror=n;document.head.appendChild(e)})()}
+window.__libs=new Promise(function(res){
+ ld(["jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"],function(){return !!window.jspdf},function(){
+  ld(["html2canvas.min.js","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"],function(){return !!window.html2canvas},res)})})})();
+</script>
+
+<script>
+(function(){
+var KEY="site-hajira-v2";
+var D={site:"",shift:8,brk:60,i:"08:00",o:"17:00",mul:2,pf:12,lp:0,hd:0};
+var S={set:D,w:[],r:{},lv:[],ad:[]};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.w)S=p;}}catch(e){}
+S.set=Object.assign({},D,S.set||{});S.r=S.r||{};S.lv=S.lv||[];S.ad=S.ad||[];S.hl=S.hl||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var pad=function(n){return (n<10?"0":"")+n};
+var kd=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+var n1=function(n){return Number(n).toLocaleString("en-IN",{maximumFractionDigits:1})};
+var n2=function(n){return Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})};
+var fd=function(k){var a=k.split("-");return a[2]+"/"+a[1]+"/"+a[0]};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var hm=function(h){var m=Math.round(h*60);return Math.floor(m/60)+"h "+(m%60)+"m"};
+var MN=["January জানুয়ারি","February ফেব্রুয়ারি","March মার্চ","April এপ্রিল","May মে","June জুন","July জুলাই","August আগস্ট","September সেপ্টেম্বর","October অক্টোবর","November নভেম্বর","December ডিসেম্বর"];
+var date=kd(new Date()),mon=new Date();mon.setDate(1);var editId=null,arm=null,RP=[],RM=`` ,RT={},RYM=[0,0];
+var sl=function(id){for(var i=0;i<S.w.length;i++)if(S.w[i].id===id)return i+1;return 0};
+var wname=function(id){var i=sl(id);return i?i+". "+esc(S.w[i-1].name):"?"};
+
+/* 12-hour time picker */
+function tp(val,attrs,lab){
+  var H=+(val||"08:00").slice(0,2),M=+(val||"08:00").slice(3),h=(H%12)||12,pm=H>=12,o="";
+  var hs="",ms="";for(var i=1;i<=12;i++)hs+='<option'+(i===h?" selected":"")+'>'+i+'</option>';
+  for(var j=0;j<60;j++)ms+='<option value="'+j+'"'+(j===M?" selected":"")+'>'+pad(j)+'</option>';
+  return (lab?'<label>'+lab+'</label>':'')+'<span class="tp" '+attrs+'><select class="th" aria-label="Hour">'+hs+'</select><select class="tm" aria-label="Minute">'+ms+'</select><select class="tpp" aria-label="AM/PM"><option'+(pm?"":" selected")+'>AM</option><option'+(pm?" selected":"")+'>PM</option></select></span>';
+}
+document.addEventListener("change",function(e){
+  if(e.target.dataset&&e.target.dataset.lk){var r1=rec(date,e.target.dataset.w)||{};setRec(date,e.target.dataset.w,Object.assign({},r1,{lk:e.target.checked}));renderAtt();return}
+  if(e.target.dataset&&e.target.dataset.nl){var r0=rec(date,e.target.dataset.w)||{};setRec(date,e.target.dataset.w,Object.assign({},r0,{nl:e.target.checked}));renderAtt();return}
+  if(e.target.dataset&&e.target.dataset.place){var rp=rec(date,e.target.dataset.w)||{};setRec(date,e.target.dataset.w,Object.assign({},rp,{place:e.target.value}));return}
+  var t=e.target.closest&&e.target.closest(".tp");if(!t)return;
+  var h=+t.querySelector(".th").value,m=+t.querySelector(".tm").value,pm=t.querySelector(".tpp").value==="PM";
+  var v=pad((h%12)+(pm?12:0))+":"+pad(m);
+  if(t.dataset.set){S.set[t.dataset.set]=v;save();return}
+  var r=rec(date,t.dataset.w)||{};
+  setRec(date,t.dataset.w,{s:r.s,nl:r.nl,lk:r.lk,place:r.place||"Workshop / Plant",i:t.dataset.f==="i"?v:r.i,o:t.dataset.f==="o"?v:r.o});renderAtt();
+});
+
+/* core calc */
+function mins(a,b){if(!a||!b)return 0;var x=a.split(":"),y=b.split(":"),m=(+y[0]*60+ +y[1])-(+x[0]*60+ +x[1]);if(m<0)m+=1440;return m}
+function isHol(k){if(new Date(k+"T00:00:00").getDay()===S.set.hd)return true;for(var i=0;i<S.hl.length;i++)if(S.hl[i].d===k)return true;return false}
+function hrs(r){var b=r.hol?(r.lk?S.set.brk:0):(r.nl?0:S.set.brk);return Math.max(0,mins(r.i,r.o)-b)/60}
+function ot(r){return r&&r.s==="p"?(r.hol?hrs(r):Math.max(0,hrs(r)-S.set.shift)):0}
+function otRate(w){return w.ot>0?w.ot:(w.wage/S.set.shift)*S.set.mul}
+function rec(d,id){return (S.r[d]&&S.r[d][id])||null}
+function setRec(d,id,v){if(!S.r[d])S.r[d]={};S.r[d][id]=v;save()}
+function st(d,w){var r=rec(d,w.id);if(r&&r.none)return {};if(r&&r.s){var c=Object.assign({},r);if(c.s==="h")c.s="p";c.hol=isHol(d);return c}
+  for(var i=0;i<S.lv.length;i++){var l=S.lv[i];if(l.w===w.id&&d>=l.f&&d<=l.t)return {s:"l",auto:1}}
+  return {}}
+
+/* attendance */
+function renderAtt(){
+  $("date").value=date;var pp=S.w.map(function(w){return st(date,w)}).filter(function(x){return x.s==="p"});if(pp.length)$("allnl").checked=pp.every(function(x){return !!x.nl});$("allmsg").textContent=isHol(date)?"Holiday: bulk present is off. Mark only those who worked. / ছুটির দিন: সবাইকে একসাথে উপস্থিত করা যাবে না। যারা কাজ করেছে তাদের আলাদা উপস্থিত দিন।":"";
+  var c={p:0,h:0,a:0,l:0,o:0};
+  S.w.forEach(function(w){var r=st(date,w);if(r.s)c[r.s]++;c.o+=ot(r)});
+  $("dsum").innerHTML='<div class="c-p"><b>'+c.p+'</b>Present<br>উপস্থিত</div><div class="c-a"><b>'+c.a+'</b>Absent<br>অনুপস্থিত</div><div class="c-l"><b>'+c.l+'</b>Leave<br>ছুটি</div><div class="c-o"><b>'+n1(Math.round(c.o*10)/10)+'</b>OT hrs<br>OT ঘণ্টা</div>';
+  if(!S.w.length){$("dlist").innerHTML='<div class="card">কোনো কর্মী নেই। "Workers / কর্মী"No workers yet. Add them in the Workers tab.<br><small> ট্যাবে যোগ করুন।</small></div>';return}
+  $("dlist").innerHTML=S.w.map(function(w,i){
+    var r=st(date,w),s=r.s||"",pr=(s==="p"||s==="h");
+    var B=function(k,b,e){return '<button class="'+k+'" data-w="'+w.id+'" data-s="'+k+'" aria-pressed="'+(s===k)+'">'+b+'<br>'+e+'</button>'};
+    var h='<div class="card"><div class="wh"><b>'+(i+1)+'. '+esc(w.name)+'</b><small>Designation: '+esc(w.trade)+'</small></div>'
+      +'<div class="seg">'+B("p","Present","উপস্থিত")+B("a","Absent","অনুপস্থিত")+B("l","Leave","ছুটি")+'</div>';
+    if(r.auto)h+='<small>From leave list / ছুটির তালিকা থেকে</small>';
+    if(r.hol&&pr)h+='<small class="ot">Holiday work: all time is OT / ছুটির দিনের কাজ: পুরো সময়ই OT</small>';
+    if(pr){h+='<div style="margin:5px 0 8px"><label>Work Place (Optional) / কাজের স্থান (ঐচ্ছিক)</label><input type="text" data-place="1" data-w="'+w.id+'" value="'+esc(r.place||'Workshop / Plant')+'" placeholder="Workshop / Plant"></div>'
+      +'<div class="g2" style="margin-bottom:4px"><div>'+tp(r.i,'data-w="'+w.id+'" data-f="i"',"Entry / এন্ট্রি")+'</div><div>'+tp(r.o,'data-w="'+w.id+'" data-f="o"',"Exit / এক্সিট")+'</div></div>'
+      +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:2px 0 6px;color:var(--ink)">'+(r.hol?'<input type="checkbox" data-lk="1" data-w="'+w.id+'"'+(r.lk?" checked":"")+' style="width:auto"> Took lunch (break deducted) / লাঞ্চ নিয়েছে (বিরতি কাটা হবে)':'<input type="checkbox" data-nl="1" data-w="'+w.id+'"'+(r.nl?" checked":"")+' style="width:auto"> No lunch (break not deducted) / লাঞ্চ নেই (বিরতি কাটা হবে না)')+'</label>'+'<div class="wh"><small>Duty / ডিউটি: '+hm(hrs(r))+'</small>'+(ot(r)>0?'<span class="ot">OT '+hm(ot(r))+'</span>':'<small>OT 0h 0m</small>')+'</div>'}
+    return h+'</div>'}).join("");
+}
+$("dlist").addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(!b)return;
+  var id=b.dataset.w,s=b.dataset.s,old=rec(date,id)||{},nr={s:s};
+  var wk=S.w.filter(function(x){return x.id===id})[0],cur=wk?st(date,wk):{};
+  if(cur.s===s||(s==="p"&&cur.s==="h")){ /* tap again = unselect */
+    if(cur.auto){setRec(date,id,{none:1})}else{if(S.r[date]){delete S.r[date][id];if(!Object.keys(S.r[date]).length)delete S.r[date];save()}}
+    renderAtt();return}
+  if(s==="p"||s==="h"){nr.i=old.i||S.set.i;nr.o=old.o||S.set.o;nr.nl=old.nl;nr.lk=old.lk;nr.place=old.place||"Workshop / Plant"}
+  setRec(date,id,nr);renderAtt()});
+$("dlist").addEventListener("input",function(e){var el=e.target.closest("input[data-place]");if(!el)return;var id=el.dataset.w,old=rec(date,id)||{};setRec(date,id,Object.assign({},old,{place:el.value}));});
+$("allnl").onchange=function(){var v=$("allnl").checked;S.w.forEach(function(w){var s=st(date,w);if(s.s==="p"){var r=rec(date,w.id);setRec(date,w.id,Object.assign({},r,{nl:v}))}});renderAtt()};
+$("allp").onclick=function(){if(isHol(date))return;var nlv=$("allnl").checked;var ov=parseFloat($("allot").value)||0;S.w.forEach(function(w){var s=st(date,w);if(!s.s||s.s==="p"){var ii=s.i||S.set.i;setRec(date,w.id,{s:"p",i:ii,o:ov>0?outFor(ii,ov,nlv||s.nl):(s.o||S.set.o),nl:nlv||s.nl,place:(rec(date,w.id)||{}).place||""})}});renderAtt()};
+$("date").onchange=function(){if($("date").value){date=$("date").value;renderAtt()}};
+function shift(k){var d=new Date(date+"T00:00:00");d.setDate(d.getDate()+k);date=kd(d);renderAtt()}
+$("dprev").onclick=function(){shift(-1)};$("dnext").onclick=function(){shift(1)};
+
+/* workers */
+function renderWk(){
+  var q=(($("wsearch")&&$("wsearch").value)||"").trim().toLocaleLowerCase();
+  $("wcount").textContent="Worker list / কর্মী তালিকা ("+S.w.length+")";
+  $("wtitle").textContent=editId?"Edit worker / কর্মীর তথ্য সম্পাদনা":"Add worker / নতুন কর্মী যোগ করুন";
+  var filtered=S.w.map(function(w,i){return {w:w,i:i}}).filter(function(x){return !q||String(x.w.name||"").toLocaleLowerCase().indexOf(q)!==-1 || String(x.w.mobile||"").toLocaleLowerCase().indexOf(q)!==-1 || String(x.w.mobile||"").replace(/\D/g,"").indexOf(q.replace(/\D/g,""))!==-1});
+  $("wlist").innerHTML=S.w.length?filtered.map(function(x){var w=x.w,i=x.i;
+    return '<div class="wh item"><span><b>'+(i+1)+'. '+esc(w.name)+'</b> <small>Designation: '+esc(w.trade)+'</small><br><small>'+ (w.mobile? 'মোবাইল: '+esc(w.mobile)+'<br>':'')+(w.address? 'ঠিকানা: '+esc(w.address).replace(/\n/g,'<br>')+'<br>':'')+(w.docType?esc(w.docType)+' — '+esc(w.docNo||'')+'<br>':'') +'₹'+n1(w.wage)+'/day'+(w.ot>0?' · OT ₹'+n1(w.ot)+'/hr':' · OT auto ₹'+n2(otRate(w))+'/hr')+'</small></span>'
+    +'<span class="row" style="flex:none"><button class="btn ghost" data-e="'+w.id+'">Edit<br><small>সম্পাদনা</small></button><button class="btn '+(arm==="w:"+w.id?"warn":"ghost")+'" data-d="'+w.id+'">'+(arm==="w:"+w.id?'Sure?<br><small style="color:#fff">নিশ্চিত?</small>':'Delete<br><small>মুছুন</small>')+'</button></span></div>'}).join(""):'<small>Nobody yet / কেউ নেই</small>';
+}
+$("wsearch").addEventListener("input",renderWk);
+function clearForm(){editId=null;["wn","wmobile","waddress","wt","widno","ww","wo"].forEach(function(i){$(i).value=""});$("widtype").value="";renderWk()}
+$("wsave").onclick=function(){var nm=$("wn").value.trim();if(!nm){$("wn").focus();return}
+  var docType=$("widtype").value,docNo=$("widno").value.trim();
+  if(docType&&!docNo){alert("পরিচয়পত্রের নম্বর লিখুন / Please enter document number");$("widno").focus();return}
+  if(!docType&&docNo){alert("আগে পরিচয়পত্রের ধরন নির্বাচন করুন / Select document type first");$("widtype").focus();return}
+  if(docType&&S.w.some(function(w){return w.id!==editId&&w.docType===docType&&(w.docNo||"").toUpperCase()===docNo.toUpperCase()})){alert("এই পরিচয়পত্রের নম্বর আগে ব্যবহার হয়েছে / This document number is already used");$("widno").focus();return}
+  var o={id:editId||("w"+Date.now()),name:nm,mobile:$("wmobile").value.trim(),address:$("waddress").value.trim(),trade:$("wt").value.trim(),docType:docType,docNo:docNo,wage:parseFloat($("ww").value)||0,ot:parseFloat($("wo").value)||0};
+  if(editId){S.w=S.w.map(function(w){return w.id===editId?o:w})}else S.w.push(o);
+  save();clearForm()};
+$("wclear").onclick=clearForm;
+$("wlist").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.e){var w=S.w.filter(function(x){return x.id===b.dataset.e})[0];editId=w.id;$("wn").value=w.name;$("wmobile").value=w.mobile||"";$("waddress").value=w.address||"";$("wt").value=w.trade;$("widtype").value=w.docType||"";$("widno").value=w.docNo||"";$("ww").value=w.wage||"";$("wo").value=w.ot||"";renderWk();$("wn").focus()}
+  if(b.dataset.d){var id=b.dataset.d;if(arm==="w:"+id){S.w=S.w.filter(function(x){return x.id!==id});S.lv=S.lv.filter(function(x){return x.w!==id});S.ad=S.ad.filter(function(x){return x.w!==id});arm=null;save()}else arm="w:"+id;renderWk()}});
+
+/* leave & advance */
+function bySl(a,b){var q=sl(a.w)-sl(b.w);if(q)return q;var ad=a.f||a.d||"",bd=b.f||b.d||"";return ad<bd?-1:ad>bd?1:0}
+function renderLA(){
+  var o=S.w.map(function(w,i){return '<option value="'+w.id+'">'+(i+1)+'. '+esc(w.name)+'</option>'}).join("");
+  var a=$("lw").selectedIndex,b=$("aw").selectedIndex,c=$("pw").selectedIndex;$("lw").innerHTML=o;$("aw").innerHTML=o;$("pw").innerHTML='<option value="all">All workers / সব কর্মী</option>'+o;$("lw").selectedIndex=Math.max(0,a);$("aw").selectedIndex=Math.max(0,b);$("pw").selectedIndex=Math.max(0,c);
+  if(!$("ad").value)$("ad").value=kd(new Date());
+  var D=function(key,id){return '<button class="btn '+(arm===key+":"+id?"warn":"ghost")+'" data-del="'+key+":"+id+'" style="flex:none">'+(arm===key+":"+id?"Sure? / নিশ্চিত?":"Delete / মুছুন")+'</button>'};
+  var L=S.lv.filter(function(x){return sl(x.w)}).sort(function(x,y){return sl(x.w)-sl(y.w)||(x.f<y.f?-1:1)});
+  $("llist").innerHTML=L.length?L.map(function(x){var days=Math.round((new Date(x.t)-new Date(x.f))/864e5)+1;
+    return '<div class="wh item"><span><b>'+wname(x.w)+'</b><br><small>'+fd(x.f)+' → '+fd(x.t)+' · '+days+' day'+(days>1?"s":"")+'</small></span>'+D("lv",x.id)+'</div>'}).join(""):'<small>No leave added / কোনো ছুটি নেই</small>';
+  var A=S.ad.filter(function(x){return sl(x.w)}).sort(function(x,y){return sl(x.w)-sl(y.w)||(x.d<y.d?-1:1)});
+  $("alist").innerHTML=A.length?A.map(function(x){
+    return '<div class="wh item"><span><b>'+wname(x.w)+'</b><br><small>'+fd(x.d)+' · ₹'+n1(x.a)+'</small></span>'+D("ad",x.id)+'</div>'}).join(""):'<small>No advance added / কোনো অগ্রিম নেই</small>';
+}
+$("ladd").onclick=function(){var w=$("lw").value,f=$("lf").value,t=$("lt").value||f;if(!w||!f){$("lf").focus();return}
+  if(t<f){var x=f;f=t;t=x}S.lv.push({id:"l"+Date.now(),w:w,f:f,t:t});save();$("lf").value="";$("lt").value="";renderLA()};
+$("aadd").onclick=function(){var w=$("aw").value,d=$("ad").value,a=parseFloat($("aa").value);if(!w||!d||!(a>0)){$("aa").focus();return}
+  S.ad.push({id:"a"+Date.now(),w:w,d:d,a:a});save();$("aa").value="";renderLA()};
+$("v-la").addEventListener("click",function(e){var b=e.target.closest("button[data-del]");if(!b)return;
+  var v=b.dataset.del,p=v.split(":");
+  if(arm===v){if(p[0]==="lv")S.lv=S.lv.filter(function(x){return x.id!==p[1]});else S.ad=S.ad.filter(function(x){return x.id!==p[1]});arm=null;save()}else arm=v;renderLA()});
+
+function outFor(i,h,nl){var x=i.split(":"),m=(+x[0]*60+ +x[1]+Math.round(S.set.shift*60)+(nl?0:S.set.brk)+Math.round(h*60))%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}
+$("padd").onclick=function(){var w=$("pw").value,f=$("pf1").value,t=$("pt1").value||f;if(!f){$("pf1").focus();return}
+  if(t<f){var x=f;f=t;t=x}
+  var days=Math.round((new Date(t)-new Date(f))/864e5)+1;if(days>366){$("pmsg").textContent="Max 366 days / সর্বোচ্চ ৩৬৬ দিন";return}
+  var pot=parseFloat($("pot").value)||0,ws=w==="all"?S.w:S.w.filter(function(x){return x.id===w}),cnt=0,d0=new Date(f);
+  for(var k=0;k<days;k++){var key=new Date(d0.getTime()+k*864e5).toISOString().slice(0,10);if(isHol(key))continue;
+    ws.forEach(function(wk){var cur=st(key,wk);if(cur.s==="l")return;var old=rec(key,wk.id)||{};
+      if(!S.r[key])S.r[key]={};var ii=old.i||S.set.i;S.r[key][wk.id]={s:"p",i:ii,o:pot>0?outFor(ii,pot):(old.o||S.set.o)};cnt++})}
+  save();$("pmsg").textContent=cnt+" টি হাজিরা উপস্থিত করা হয়েছে / "+cnt+" entries marked present"+(pot>0?" + OT "+pot+"h/day":"")+" ("+fd(f)+" → "+fd(t)+")"};
+/* report */
+function renderRep(){
+  var y=mon.getFullYear(),m=mon.getMonth(),pre=y+"-"+pad(m+1)+"-",dim=new Date(y,m+1,0).getDate();
+  $("mname").textContent=MN[m]+" "+y;
+  $("rtitle").textContent=(S.set.site?S.set.site+" — ":"")+"Monthly report / মাসিক রিপোর্ট";
+  var T={p:0,h:0,w:0,a:0,l:0,o:0,wg:0,pf:0,op:0,ad:0,nt:0};RP=[];RM=MN[m]+" "+y;RT=T;RYM=[y,m];
+  var rows=S.w.map(function(w,i){
+    var c={p:0,h:0,a:0,l:0,o:0};
+    for(var d=1;d<=dim;d++){var r=st(pre+pad(d),w);if(!r.s||(r.hol&&r.s!=="p"))continue;if(r.hol){c.w=(c.w||0)+1}else c[r.s]++;c.o+=ot(r)}
+    var wg=Math.round((c.p+(S.set.lp?c.l:0))*w.wage),pf=Math.round(wg*S.set.pf/100),op=Math.round(c.o*otRate(w));
+    var ad=0;S.ad.forEach(function(x){if(x.w===w.id&&x.d.indexOf(pre)===0)ad+=x.a});
+    var nt=wg-pf+op-ad;RP.push({i:i+1,w:w,c:c,wg:wg,pf:pf,op:op,ad:ad,nt:nt});
+    ["p","h","a","l","o"].forEach(function(k){T[k]+=c[k]});T.w+=c.w||0;T.wg+=wg;T.pf+=pf;T.op+=op;T.ad+=ad;T.nt+=nt;
+    return '<tr><td>'+(i+1)+'. '+esc(w.name)+'</td><td>'+c.p+'</td><td>'+(c.w||0)+'</td><td>'+c.a+'</td><td>'+c.l+'</td><td>'+n1(Math.round(c.o*10)/10)+'</td><td>'+n1(wg)+'</td><td>'+n1(pf)+'</td><td>'+n1(op)+'</td><td>'+n1(ad)+'</td><td><b>'+n1(nt)+'</b></td></tr>'}).join("");
+  var th='<thead><tr><th>SL. Name<br>ক্রম ও নাম</th><th>Present<br>উপস্থিত</th><th>Holiday work<br>ছুটির দিনে কাজ</th><th>Absent<br>অনুপস্থিত</th><th>Leave<br>ছুটি</th><th>OT hrs<br>OT ঘণ্টা</th><th>Wage<br>মজুরি ₹</th><th>PF ₹<br>PF</th><th>OT ₹<br>OT pay</th><th>Advance<br>অগ্রিম ₹</th><th>Net pay<br>নিট পেমেন্ট ₹</th></tr></thead>';
+  var tf='<tfoot><tr><td>Total / মোট</td><td>'+T.p+'</td><td>'+T.w+'</td><td>'+T.a+'</td><td>'+T.l+'</td><td>'+n1(Math.round(T.o*10)/10)+'</td><td>'+n1(T.wg)+'</td><td>'+n1(T.pf)+'</td><td>'+n1(T.op)+'</td><td>'+n1(T.ad)+'</td><td>'+n1(T.nt)+'</td></tr></tfoot>';
+  $("rtab").innerHTML=th+'<tbody>'+(rows||'<tr><td colspan="10">No workers / কর্মী নেই</td></tr>')+'</tbody>'+(S.w.length?tf:"");
+  $("rnote").innerHTML='PF '+S.set.pf+'% on attendance wage only, not on OT. Net = Wage − PF + OT − Advance.<br>Work on the weekly holiday is all OT.<br>PF '+S.set.pf+'% = শুধু হাজিরার মজুরির ওপর, OT-তে নয়। নিট = মজুরি − PF + OT − অগ্রিম। সাপ্তাহিক ছুটির দিনের কাজ পুরোটাই OT।';
+  var R=function(b,e,v,c){return '<div'+(c?' class="net"':'')+'><dt>'+b+' / '+e+'</dt><dd>'+v+'</dd></div>'};
+  $("rsum").innerHTML=R("Total workers","মোট কর্মী",S.w.length)+R("Total OT hours","মোট OT ঘণ্টা",hm(T.o))+R("Total wage","মোট মজুরি","₹ "+n1(T.wg))+R("Total PF deducted","মোট PF কর্তন","₹ "+n1(T.pf))+R("Total OT pay","মোট OT টাকা","₹ "+n1(T.op))+R("Total advance deducted","মোট অগ্রিম কর্তন","₹ "+n1(T.ad))+R("Total net payment","মোট নিট পেমেন্ট","₹ "+n1(T.nt),1);var si=$("shw").selectedIndex;$("shw").innerHTML='<option value="all">Full report / সব কর্মীর সারাংশ</option>'+S.w.map(function(w,i){return '<option value="'+w.id+'">'+(i+1)+'. '+esc(w.name)+' — Pay slip / পে স্লিপ</option>'}).join("");$("shw").selectedIndex=Math.max(0,si);$("pdflist").innerHTML=`<div class='row' style='margin-bottom:6px'><button class='btn' data-pdf='all' style='flex:3'>All workers in one PDF<br><small style='color:var(--on)'>সব কর্মী একসাথে — PDF</small></button><button class='btn ghost' data-txt='all'>Copy text<br><small>কপি</small></button></div>`+S.w.map(function(w,i){return `<div class='row' style='margin-bottom:6px'><button class='btn ghost' data-pdf='`+w.id+`' style='flex:3;text-align:left'>`+(i+1)+`. `+esc(w.name)+` — PDF</button><button class='btn ghost' data-txt='`+w.id+`'>Copy text<br><small>কপি</small></button></div>`}).join(``);
+}
+$("mprev").onclick=function(){monthDeleteArmed=false;$("monthdelete").textContent="Delete this month data / এই মাসের তথ্য মুছুন";mon=new Date(mon.getFullYear(),mon.getMonth()-1,1);renderRep()};
+$("mnext").onclick=function(){monthDeleteArmed=false;$("monthdelete").textContent="Delete this month data / এই মাসের তথ্য মুছুন";mon=new Date(mon.getFullYear(),mon.getMonth()+1,1);renderRep()};
+$("monthpdf").onclick=function(){
+  PTGT="all";$("pdfact").classList.add("hide");$("monthmsg").textContent=MN[RYM[1]]+" "+RYM[0]+" মাসের PDF তৈরি হচ্ছে…";genPdf();
+};
+var monthDeleteArmed=false;
+$("monthdelete").onclick=function(){
+  var y=RYM[0],m=RYM[1],prefix=y+"-"+pad(m+1)+"-",label=MN[m]+" "+y;
+  if(!monthDeleteArmed){monthDeleteArmed=true;$("monthdelete").textContent="Confirm delete / মুছে ফেলা নিশ্চিত করুন";$("monthmsg").textContent=label+" মাসের হাজিরা, অগ্রিম এবং ওই মাসের ছুটির অংশ মুছে যাবে। আবার বাটনে চাপুন।";return;}
+  monthDeleteArmed=false;$("monthdelete").textContent="Delete this month data / এই মাসের তথ্য মুছুন";
+  Object.keys(S.r).forEach(function(k){if(k.indexOf(prefix)===0)delete S.r[k]});
+  S.ad=S.ad.filter(function(a){return !a.d||a.d.indexOf(prefix)!==0});
+  // Remove only the selected month's portion from leave ranges; preserve dates outside it.
+  var start=y+"-"+pad(m+1)+"-01",end=y+"-"+pad(m+1)+"-"+pad(new Date(y,m+1,0).getDate()),next=[];
+  S.lv.forEach(function(l){
+    if(l.t<start||l.f>end){next.push(l);return;}
+    var beforeEnd=new Date(y,m,0),afterStart=new Date(y,m+1,1);
+    if(l.f<start){var be=new Date(y,m,0);next.push(Object.assign({},l,{id:l.id+"b"+Date.now(),t:kd(be)}));}
+    if(l.t>end){var as=new Date(y,m+1,1);next.push(Object.assign({},l,{id:l.id+"a"+Date.now(),f:kd(as)}));}
+  });
+  S.lv=next;save();renderRep();renderAtt();
+  $("monthmsg").textContent=label+" মাসের তথ্য মুছে ফেলা হয়েছে। অন্য মাসের তথ্য রাখা হয়েছে।";
+};
+
+function w0(r){return r.w.wage}
+function slip(r){var x=r.c,s=S.set;
+  return (s.site?s.site+"\n":"")+"Pay slip / বেতনের হিসাব — "+RM+"\n"+r.i+". "+r.w.name+"\n"
+  +"Present / উপস্থিত: "+x.p+" days\nAbsent / অনুপস্থিত: "+x.a+" days\nLeave / ছুটি: "+x.l+" days\nOT: "+hm(x.o)+"\n"
+  +"Wage / মজুরি: ₹"+n1(r.wg)+" (₹"+n2(w0(r))+"/day × "+(r.c.p+(S.set.lp?r.c.l:0))+" days)"+"\nPF ("+s.pf+"%): -₹"+n1(r.pf)+"\nOT pay / OT টাকা: +₹"+n1(r.op)+" (₹"+n2(otRate(r.w))+"/hr × "+n2(r.c.o)+" hrs)"+"\nAdvance / অগ্রিম: -₹"+n1(r.ad)+"\nNet pay / নিট পেমেন্ট: ₹"+n1(r.nt)}
+function build0(){var sv=$("shw").value;$("shw").value="all";var t=build();$("shw").value=sv;return t}
+function build(){var v=$("shw").value;
+  if(v==="all"){var t=(S.set.site?S.set.site+"\n":"")+"Monthly report / মাসিক রিপোর্ট — "+RM+"\n\n";
+    RP.forEach(function(r){t+=r.i+". "+r.w.name+" — ₹"+n1(r.nt)+" (P "+r.c.p+", A "+r.c.a+", L "+r.c.l+", OT "+hm(r.c.o)+")\n"});
+    return t+"\nWage / মোট মজুরি: ₹"+n1(RT.wg)+"\nPF / মোট PF: ₹"+n1(RT.pf)+"\nOT pay / মোট OT: ₹"+n1(RT.op)+"\nAdvance / মোট অগ্রিম: ₹"+n1(RT.ad)+"\nTotal net / মোট নিট পেমেন্ট: ₹"+n1(RT.nt)}
+  var r=RP.filter(function(x){return x.w.id===v})[0];return r?slip(r):""}
+$("shgo").onclick=function(){var t=build(),b=$("shbox");b.value=t;$("shwrap").classList.remove("hide");
+  if(navigator.share){navigator.share({text:t}).catch(function(){})}else{b.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}$("shmsg").textContent=ok?"Copied, paste in WhatsApp or SMS / কপি হয়েছে, WhatsApp/SMS-এ পেস্ট করুন":"Long-press the text below to copy / নিচের লেখা চেপে ধরে কপি করুন"}};
+$("shcopy").onclick=function(){var t=build(),b=$("shbox");b.value=t;$("shwrap").classList.remove("hide");b.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  $("shmsg").textContent=ok?"Copied / কপি হয়েছে":"Long-press the text below to copy / নিচের লেখা চেপে ধরে কপি করুন"};
+function renderHl(){var L=S.hl.slice().sort(function(a,b){return a.d<b.d?-1:1});
+  $("hlist").innerHTML=L.length?L.map(function(x){var k="hl:"+x.id;return '<div class="wh item"><span><b>'+fd(x.d)+'</b>'+(x.n?' <small>'+esc(x.n)+'</small>':'')+'</span><button class="btn '+(arm===k?"warn":"ghost")+'" data-hdel="'+x.id+'" style="flex:none">'+(arm===k?"Sure? / নিশ্চিত?":"Remove / মুছুন")+'</button></div>'}).join(""):'<small>No special holidays added / কোনো বিশেষ ছুটি নেই</small>'}
+$("hadd").onclick=function(){var d=$("hdt").value;if(!d){$("hdt").focus();return}
+  if(!S.hl.some(function(x){return x.d===d}))S.hl.push({id:"h"+Date.now(),d:d,n:$("hnm").value.trim()});save();$("hdt").value="";$("hnm").value="";renderHl()};
+$("hlist").addEventListener("click",function(e){var b=e.target.closest("button[data-hdel]");if(!b)return;var k="hl:"+b.dataset.hdel;
+  if(arm===k){S.hl=S.hl.filter(function(x){return x.id!==b.dataset.hdel});arm=null;save()}else arm=k;renderHl()});
+var DN=[`Sun রবি`,`Mon সোম`,`Tue মঙ্গল`,`Wed বুধ`,`Thu বৃহ`,`Fri শুক্র`,`Sat শনি`];
+function f12(t){if(!t)return ``;var H=+t.slice(0,2);return ((H%12)||12)+`:`+t.slice(3)+` `+(H>=12?`PM`:`AM`)}
+var PCSS=`<style>.pd{background:#fff;color:#111;width:1080px;padding:12px;font-family:'Noto Sans Bengali',system-ui,sans-serif;font-size:12px;line-height:1.35}.pd h3{margin:0 0 2px;font-size:17px}.pd table{border-collapse:collapse;width:100%;margin-top:8px}.pd th,.pd td{border:1px solid #bbb;padding:2px 5px;text-align:left;font-size:11px}.pd th{background:#e8efee}.pd .r{text-align:right}.pd .hl{background:#fff3d6}.pd .ab{background:#fde4e1}.pd .lv{background:#e3ebfb}.pd table{min-width:0!important;table-layout:auto}.pd table th,.pd table td{position:static!important;left:auto!important;color:#111!important;background:#fff;white-space:normal!important;padding:3px 6px!important;text-align:left;border:1px solid #888!important;font-size:11px;line-height:1.3}.pd table th{background:#dfe8e6!important;font-weight:700}.pd table td.r{text-align:right}.pd table tr.hl td{background:#fff3d6!important}.pd table tr.ab td{background:#fde4e1!important}.pd table tr.lv td{background:#e3ebfb!important}.pd div,.pd b,.pd h3{color:#111}</style>`;
+function stmt(r){var y=RYM[0],m=RYM[1],dim=new Date(y,m+1,0).getDate(),w=r.w,s=S.set,rows=``,nl=0,hw=0;
+  for(var d=1;d<=dim;d++){var k=y+`-`+pad(m+1)+`-`+pad(d),x=st(k,w),h=isHol(k),dw=new Date(k+`T00:00:00`).getDay(),cls=``,tx=`—`,en=``,ex=``,lu=``,du=``,o=``,place=``;
+    if(x.s===`p`){en=f12(x.i);ex=f12(x.o);place=esc(x.place||`Workshop / Plant`);du=hm(hrs(x));o=ot(x)>0?hm(ot(x)):``;
+      if(h){tx=`Holiday work / ছুটির দিনে কাজ`;lu=x.lk?`Took / নিয়েছে `+s.brk+`m`:`—`;hw++;cls=`hl`}else{tx=`Present / উপস্থিত`;lu=x.nl?`No lunch / লাঞ্চ নেই`:`Break / বিরতি `+s.brk+`m`;if(x.nl)nl++}}
+    else if(h){tx=`Holiday / ছুটির দিন`;cls=`lv`}
+    else if(x.s===`a`){tx=`Absent / অনুপস্থিত`;cls=`ab`}
+    else if(x.s===`l`){tx=`Leave / ছুটি`;cls=`lv`}
+    rows+=`<tr class='`+cls+`'><td>`+pad(d)+`/`+pad(m+1)+`/`+y+`</td><td>`+DN[dw]+`</td><td>`+tx+`</td><td>`+place+`</td><td>`+en+`</td><td>`+ex+`</td><td>`+lu+`</td><td>`+du+`</td><td>`+o+`</td></tr>`}
+  var c=r.c,L=function(a,b){return `<tr><td>`+a+`</td><td class='r'><b>`+b+`</b></td></tr>`};
+  var adv=S.ad.filter(function(a){return a.w===w.id&&a.d.indexOf(y+`-`+pad(m+1)+`-`)===0}).sort(function(a,b){return a.d<b.d?-1:1}).map(function(a){return fd(a.d)+` ₹`+n1(a.a)}).join(`, `);
+  return `<div class='pd'>`+PCSS+(s.site?`<h3>`+esc(s.site)+`</h3>`:``)+`<div><b>Detailed pay statement / বেতনের বিস্তারিত হিসাব — `+RM+`</b></div><div>`+r.i+`. `+esc(w.name)+(w.trade?` · Designation / পদবি: `+esc(w.trade):``)+(w.mobile?` · Mobile / মোবাইল: `+esc(w.mobile):``)+(w.address?`<br>Address / ঠিকানা: `+esc(w.address).replace(/\n/g,`<br>`):``)+` · Wage / মজুরি ₹`+n1(w.wage)+`/day · OT ₹`+n2(otRate(w))+`/hr</div>`
+   +`<table><tr><th>Date তারিখ</th><th>Day বার</th><th>Status অবস্থা</th><th>Work Place কাজের স্থান</th><th>Entry এন্ট্রি</th><th>Exit এক্সিট</th><th>Lunch লাঞ্চ</th><th>Duty ডিউটি</th><th>OT</th></tr>`+rows+`</table>`
+   +`<table style='width:62%;margin-left:auto'>`+L(`Present days / উপস্থিত দিন`,c.p)+L(`Holiday work days / ছুটির দিনে কাজ`,hw)+L(`Absent / অনুপস্থিত`,c.a)+L(`Leave / ছুটি`,c.l)+L(`No-lunch days / লাঞ্চ নেই দিন`,nl)+L(`Total OT / মোট OT`,hm(c.o))+L(`Wage / মজুরি<br><span style='font-size:10px;color:#444'>₹`+n2(w.wage)+`/day × `+(c.p+(S.set.lp?c.l:0))+` days</span>`,`₹ `+n1(r.wg))+L(`PF (`+s.pf+`%)<br><span style='font-size:10px;color:#444'>`+s.pf+`% × ₹`+n1(r.wg)+`</span>`,`− ₹ `+n1(r.pf))+L(`OT pay / OT টাকা<br><span style='font-size:10px;color:#444'>₹`+n2(otRate(w))+`/hr × `+n2(c.o)+` hrs</span>`,`+ ₹ `+n1(r.op))+L(`Advance / অগ্রিম`,`− ₹ `+n1(r.ad))+L(`Net pay / নিট পেমেন্ট<br><span style='font-size:10px;color:#444'>₹`+n1(r.wg)+` − ₹`+n1(r.pf)+` + ₹`+n1(r.op)+` − ₹`+n1(r.ad)+`</span>`,`₹ `+n1(r.nt))+`</table>`
+   +(adv?`<div style='margin-top:6px'>Advance / অগ্রিম: `+adv+`</div>`:``)+`</div>`}
+function sumBlock(){var T=RT,rows=RP.map(function(r){var c=r.c;return `<tr><td>`+r.i+`. `+esc(r.w.name)+`</td><td class='r'>`+c.p+`</td><td class='r'>`+(c.w||0)+`</td><td class='r'>`+c.a+`</td><td class='r'>`+c.l+`</td><td class='r'>`+hm(c.o)+`</td><td class='r'>`+n1(r.wg)+`</td><td class='r'>`+n1(r.pf)+`</td><td class='r'>`+n1(r.op)+`</td><td class='r'>`+n1(r.ad)+`</td><td class='r'><b>`+n1(r.nt)+`</b></td></tr>`}).join(``);
+  return `<div class='pd'>`+PCSS+(S.set.site?`<h3>`+esc(S.set.site)+`</h3>`:``)+`<div><b>Monthly summary / মাসিক সারাংশ — `+RM+`</b></div><table><tr><th>SL. Name ক্রম ও নাম</th><th>Present উপস্থিত</th><th>Holiday work ছুটির দিনে কাজ</th><th>Absent অনুপস্থিত</th><th>Leave ছুটি</th><th>OT</th><th>Wage মজুরি</th><th>PF</th><th>OT pay টাকা</th><th>Adv. অগ্রিম</th><th>Net নিট</th></tr>`+rows+`<tr><td><b>Total / মোট (`+RP.length+`)</b></td><td class='r'>`+T.p+`</td><td class='r'>`+(T.w||0)+`</td><td class='r'>`+T.a+`</td><td class='r'>`+T.l+`</td><td class='r'>`+hm(T.o)+`</td><td class='r'>`+n1(T.wg)+`</td><td class='r'>`+n1(T.pf)+`</td><td class='r'>`+n1(T.op)+`</td><td class='r'>`+n1(T.ad)+`</td><td class='r'><b>`+n1(T.nt)+`</b></td></tr></table></div>`}
+var PGS=[];
+var HOSTCSS="position:fixed;left:-10000px;top:0;width:1100px;z-index:-1;pointer-events:none;background:#fff";
+function isBlank(cv){try{var t=document.createElement("canvas");t.width=200;t.height=200;var x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,200,200);x.drawImage(cv,0,0,200,200);var d=x.getImageData(0,0,200,200).data;for(var i=0;i<d.length;i+=4){if(d[i]<235||d[i+1]<235||d[i+2]<235)return false}return true}catch(e){return false}}
+async function shot(el,host){
+  var base={backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0},first=null;
+  var tries=[
+    function(){return Object.assign({scale:2,windowWidth:1100,onclone:function(d){var h=d.getElementById("pdfhost");if(h){h.style.position="absolute";h.style.left="0px";h.style.top="0px";h.style.zIndex="auto";h.style.width="1100px"}}},base)},
+    function(){host.style.cssText="position:absolute;left:0;top:0;width:1100px;z-index:2147483647;background:#fff;pointer-events:none";window.scrollTo(0,0);return Object.assign({scale:1.5},base)},
+    function(){return Object.assign({scale:1,foreignObjectRendering:true},base)}];
+  for(var i=0;i<tries.length;i++){
+    try{var cv=await window.html2canvas(el,tries[i]());host.style.cssText=HOSTCSS;
+      if(cv&&cv.width>0&&cv.height>0){if(!first)first=cv;if(!isBlank(cv))return cv}}
+    catch(e){host.style.cssText=HOSTCSS}
+    await new Promise(function(r){setTimeout(r,120)})}
+  host.style.cssText=HOSTCSS;
+  if(first)return first;throw {message:"ছবি তোলা যায়নি / render failed"}}
+async function makePdf(blocks){
+  var J=window.jspdf.jsPDF,fmt=($(`pdfsize`)&&$(`pdfsize`).value)||`a4`,ori=($(`pdforient`)&&$(`pdforient`).value)||`portrait`;
+  var pdf=new J({unit:`pt`,format:fmt,orientation:ori}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),first=true,host=$(`pdfhost`);PGS=[];
+  for(var b=0;b<blocks.length;b++){
+    host.innerHTML=blocks[b];if(document.fonts&&document.fonts.ready)await document.fonts.ready;await new Promise(function(r){setTimeout(r,150)});
+    var el=host.firstElementChild,cv=await shot(el,host);
+    // Keep each report block together: summary gets one page and each worker gets exactly one page.
+    // Fit the complete content proportionally inside the selected paper size so no rows/text are cut.
+    var margin=12,fit=Math.min((W-2*margin)/cv.width,(H-2*margin)/cv.height),dw=cv.width*fit,dh=cv.height*fit;
+    if(!first)pdf.addPage();first=false;
+    var x=(W-dw)/2,y=(H-dh)/2,du=cv.toDataURL(`image/jpeg`,0.96);PGS.push(du);pdf.addImage(du,`JPEG`,x,y,dw,dh);
+  }
+  host.innerHTML=``;return pdf.output(`blob`)
+}
+var PDFF=null;
+function pdfB64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("read"))};r.readAsDataURL(blob)})}
+function bridge(fn){var c=[window.Android,window.AppBridge,window.NativeApp];for(var i=0;i<c.length;i++){if(c[i]&&typeof c[i][fn]==="function")return c[i]}return null}
+async function nativePdf(fn){var B=bridge(fn);if(!B)return false;B[fn](await pdfB64(PDFF.blob),PDFF.name);return true}
+function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){})}}catch(e){}
+  var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;left:0;top:0;opacity:0";document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();return ok}
+function showPages(){var box=$("pgimgs");box.innerHTML="";PGS.forEach(function(u){var im=document.createElement("img");im.src=u;im.style.cssText="width:100%;background:#fff;margin-bottom:8px;display:block";box.appendChild(im)});$("pgov").classList.remove("hide")}
+$("pgclose").onclick=function(){$("pgov").classList.add("hide")};
+$("pdfview").onclick=function(){if(!PGS.length){$("pdfmsg").textContent="আগে PDF তৈরি করুন / Generate the PDF first";return}showPages()};
+$("pdfsave").onclick=async function(){var m=$("pdfmsg");if(!PDFF){m.textContent="আগে কর্মীর PDF তৈরি করুন / Generate the PDF first";return}
+  try{if(await nativePdf("savePdf")){m.textContent="PDF সেভ হয়েছে / PDF saved";return}}catch(e){}
+  try{var url=URL.createObjectURL(PDFF.blob),a=document.createElement("a");
+    a.href=url;a.download=PDFF.name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},60000);
+    m.textContent="ডাউনলোড শুরু হয়েছে — Downloads ফোল্ডারে দেখুন। ফাইল না এলে «পেজ দেখুন» চেপে স্ক্রিনশট নিন, অথবা «WhatsApp-এ পাঠান» ব্যবহার করুন। / If no file appears, use Preview pages.";
+  }catch(e){m.textContent="সেভ করা যায়নি: "+((e&&e.message)||e)+" — «পেজ দেখুন» ব্যবহার করুন।"}};
+$("pdfwa").onclick=async function(){if(!PDFF)return;var m=$("pdfmsg"),t=build();
+  try{if(await nativePdf("sharePdf")){m.textContent="শেয়ার মেনু খুলেছে / Share sheet opened";return}}catch(e){}
+  try{var f=new File([PDFF.blob],PDFF.name,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:PDFF.name});m.textContent="শেয়ার মেনু খুলেছে — WhatsApp বেছে নিন / Share sheet opened";return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  m.textContent="এই অ্যাপে PDF ফাইল সরাসরি শেয়ার হচ্ছে না। নিচের বাটনে লেখা আকারে WhatsApp-এ পাঠান, অথবা «পেজ দেখুন» থেকে স্ক্রিনশট পাঠান। / File share not supported here; send as text or use Preview pages.";
+  $("pdfwa2").href="https://wa.me/?text="+encodeURIComponent(t);$("pdfwa2").textContent="WhatsApp-এ লেখা পাঠান / Send as text";$("pdfwlink").classList.remove("hide");
+  try{if(navigator.share){await navigator.share({title:PDFF.name,text:t})}}catch(e){}};
+function fullText(r){var y=RYM[0],m=RYM[1],dim=new Date(y,m+1,0).getDate(),w=r.w,s=S.set,hw=0,nl=0,t=(s.site?s.site+"\n":"")+"Detailed pay statement / বেতনের বিস্তারিত হিসাব — "+RM+"\n"+r.i+". "+w.name+(w.trade?"\nDesignation / পদবি: "+w.trade:"")+"\nWage / মজুরি ₹"+n2(w.wage)+"/day · OT ₹"+n2(otRate(w))+"/hr\n\n";
+  for(var d=1;d<=dim;d++){var k=y+"-"+pad(m+1)+"-"+pad(d),x=st(k,w),h=isHol(k),dw=new Date(k+"T00:00:00").getDay(),ln=pad(d)+"/"+pad(m+1)+" "+DN[dw].split(" ")[0]+": ";
+    if(x.s==="p"){ln+=f12(x.i)+" - "+f12(x.o)+", "+hm(hrs(x))+(", Work place / কাজের স্থান: "+(x.place||"Workshop / Plant"))+(ot(x)>0?", OT "+hm(ot(x)):"");if(h){ln+=" [Holiday work / ছুটির দিনে কাজ]";hw++}else if(x.nl){ln+=" [No lunch / লাঞ্চ নেই]";nl++}}
+    else if(h)ln+="Holiday / ছুটির দিন";else if(x.s==="a")ln+="Absent / অনুপস্থিত";else if(x.s==="l")ln+="Leave / ছুটি";else ln+="—";
+    t+=ln+"\n"}
+  var c=r.c;
+  return t+"\nPresent / উপস্থিত: "+c.p+" days\nHoliday work / ছুটির দিনে কাজ: "+hw+" days\nAbsent / অনুপস্থিত: "+c.a+"\nLeave / ছুটি: "+c.l+"\nNo-lunch days / লাঞ্চ নেই: "+nl+"\nTotal OT / মোট OT: "+hm(c.o)+"\n\nWage / মজুরি: ₹"+n2(w.wage)+" × "+(c.p+(S.set.lp?c.l:0))+" = ₹"+n1(r.wg)+"\nPF ("+s.pf+"%): −₹"+n1(r.pf)+"\nOT: ₹"+n2(otRate(w))+" × "+n2(c.o)+" hrs = ₹"+n1(r.op)+"\nAdvance / অগ্রিম: −₹"+n1(r.ad)+"\nNet pay / নিট পেমেন্ট: ₹"+n1(r.nt)}
+var PTGT=null;async function genPdf(){if(window.PBUSY)return;window.PBUSY=true;var btn={},msg=$("pdfmsg"),FB=` — use Export → PDF on the artifact page / Export → PDF ব্যবহার করুন`;
+  btn.disabled=true;msg.textContent=`Making PDF... / PDF বানানো হচ্ছে...`;
+  try{await window.__libs;if(!window.jspdf||!window.html2canvas)throw {message:`PDF library not loaded (ইন্টারনেট চালু আছে কি?)`};
+    
+    
+    var v=PTGT||$("shw").value,blocks=[],name,mon3=MN[RYM[1]].split(` `)[0]+`-`+RYM[0];
+    if(v===`all`){blocks.push(sumBlock());RP.forEach(function(r){blocks.push(stmt(r))});name=`Hajira-`+mon3+`-Full.pdf`}
+    else{var r=RP.filter(function(x){return x.w.id===v})[0];if(!r)throw {message:`worker not found`};blocks.push(stmt(r));name=`Hajira-`+mon3+`-SL`+r.i+`.pdf`}
+    var blob=await makePdf(blocks);
+    PDFF={blob:blob,name:name};$("pdfact").classList.remove("hide");msg.textContent=`PDF ready — use the buttons below / PDF তৈরি হয়েছে — নিচের বাটন চাপুন`}
+  catch(e){msg.textContent=(e&&e.code===`declined`)?`Save cancelled / সেভ বাতিল`:`PDF হয়নি (`+((e&&e.message)||e)+`)`+FB}
+  window.PBUSY=false}
+$("pdflist").addEventListener("click",function(e){var chosen=e.target.closest("button[data-txt],button[data-pdf]");if(chosen){Array.prototype.forEach.call($("pdflist").querySelectorAll(".action-selected"),function(x){x.classList.remove("action-selected")});chosen.classList.add("action-selected");}var tb=e.target.closest("button[data-txt]");
+  if(tb){var v=tb.dataset.txt,t="";if(v==="all"){t=build0();RP.forEach(function(r){t+="\n\n----------\n\n"+fullText(r)})}else{var r0=RP.filter(function(x){return x.w.id===v})[0];t=r0?fullText(r0):""}
+    var bx=$("shbox");bx.value=t;$("shwrap").classList.remove("hide");bx.focus();bx.select();var ok=false;try{ok=document.execCommand("copy")}catch(er){}
+    $("shmsg").textContent=ok?"Copied — paste it in WhatsApp / কপি হয়েছে — WhatsApp-এ গিয়ে পেস্ট করে পাঠান":"Long-press the text below, select all and copy / নিচের লেখা চেপে ধরে «সব সিলেক্ট» ও «কপি» করুন";return}
+  var b=e.target.closest("button[data-pdf]");if(!b)return;PTGT=b.dataset.pdf;$("pdfact").classList.add("hide");genPdf()});
+/* Share this app (Settings tab) */
+$("apkl").value=S.set.apk||"";
+$("apkl").oninput=$("apkl").onchange=function(){S.set.apk=$("apkl").value.trim();save()};
+function apkLink(){return ($("apkl").value||"").trim()}
+$("apkshare").onclick=async function(){var m=$("apkmsg"),L=apkLink();
+  try{var B=bridge("shareApk");if(B){B.shareApk();m.textContent="APK শেয়ার মেনু খোলা হচ্ছে…";return}}catch(e){}
+  if(!L){m.textContent="আগে উপরের ঘরে APK-র ডাউনলোড লিংক বসান। / Paste the APK download link first.";$("apkl").focus();return}
+  var txt="Attendance by Samiul — APK ডাউনলোড করুন:\n"+L;
+  try{if(navigator.share){await navigator.share({title:"Attendance by Samiul",text:"Attendance by Samiul — APK ডাউনলোড করুন",url:L});m.textContent="শেয়ার মেনু খুলেছে / Share sheet opened";return}}catch(e){if(e&&e.name==="AbortError")return}
+  var ok=copyTxt(txt);$("apkwa").href="https://wa.me/?text="+encodeURIComponent(txt);$("apkwa").classList.remove("hide");
+  m.textContent=ok?"লিংক কপি হয়েছে। নিচের বাটনে WhatsApp খুলুন, অথবা যেকোনো অ্যাপে পেস্ট করুন।":"শেয়ার মেনু পাওয়া যায়নি। নিচের WhatsApp বাটন চাপুন।"};
+$("apkcopy").onclick=function(){var m=$("apkmsg"),L=apkLink();if(!L){m.textContent="আগে APK-র ডাউনলোড লিংক বসান।";$("apkl").focus();return}
+  m.textContent=copyTxt(L)?"লিংক কপি হয়েছে / Link copied":"কপি হয়নি — লিংকের ঘরে চেপে ধরে কপি করুন।"};
+/* settings */
+$("sti").innerHTML=tp(S.set.i,'data-set="i"',"Default entry / স্বাভাবিক এন্ট্রি");
+$("sto").innerHTML=tp(S.set.o,'data-set="o"',"Default exit / স্বাভাবিক এক্সিট");
+var MAP={sn:"site",ss:"shift",sb:"brk",sm:"mul",sp:"pf",sl:"lp",shd:"hd"};
+Object.keys(MAP).forEach(function(id){var k=MAP[id];$(id).value=S.set[k];
+  $(id).oninput=$(id).onchange=function(){var v=$(id).value;S.set[k]=id==="sn"?v:(parseFloat(v)>=0?parseFloat(v):0);if(!(S.set.shift>0))S.set.shift=8;save();title()}});
+function title(){$("title").textContent=(S.set.site?S.set.site+" — ":"")+"Site Attendance / সাইট হাজিরা"}
+
+/* tabs */
+function show(t){["att","wk","la","rep","set"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==t)});
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
+  arm=null;if(t==="att")renderAtt();if(t==="wk")renderWk();if(t==="la")renderLA();if(t==="rep")renderRep();if(t==="set")renderHl()}
+// Highlight the last clicked/focused interactive control throughout the app.
+(function(){
+  function mark(el){
+    if(!el || !el.matches || !el.matches('button,input,select,[role="button"],[role="tab"]')) return;
+    document.querySelectorAll('.action-selected').forEach(function(x){x.classList.remove('action-selected')});
+    el.classList.add('action-selected');
+  }
+  document.addEventListener('click',function(e){var el=e.target.closest('button,[role="button"],[role="tab"]');if(el)mark(el)},true);
+  document.addEventListener('focusin',function(e){if(e.target.matches('input,select'))mark(e.target)},true);
+})();
+Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.onclick=function(){show(b.dataset.t)}});
+title();show("att");
+})();
+</script>
+</body>
+</html>
